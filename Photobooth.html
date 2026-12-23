@@ -857,6 +857,8 @@
         // ==========================================
         // 1. STATE & CONFIGURATION (FIRST OPTION DEFAULT)
         // ==========================================
+        const MUSIC_SKIP_SECONDS = 20;
+
         const state = {
             stream: null,
             facingMode: 'user',
@@ -1158,7 +1160,7 @@
         }
 
         // ==========================================
-        // 2.5 CD MUSIC PLAYER (GIỐNG INDEX.HTML)
+        // 2.5 CD MUSIC PLAYER (BỎ 20S ĐẦU)
         // ==========================================
         const bgMusic = document.getElementById('bg-music');
         const vinyl = document.getElementById('vinyl');
@@ -1171,6 +1173,32 @@
         const cdFileInput = document.getElementById('cd-file-input');
 
         let uploadedObjectUrl = null;
+        let pendingSkipToIntro = false;
+
+        function clampStartTime(seconds) {
+            const target = Math.max(0, Number(seconds) || 0);
+            const dur = bgMusic && Number.isFinite(bgMusic.duration) && bgMusic.duration > 0
+                ? bgMusic.duration
+                : Infinity;
+            if (Number.isFinite(dur)) {
+                return Math.min(target, Math.max(0, dur - 0.5));
+            }
+            return target;
+        }
+
+        function seekMusicSafe(seconds) {
+            if (!bgMusic) return;
+            const clamped = clampStartTime(seconds);
+            try {
+                if (typeof bgMusic.fastSeek === 'function') {
+                    bgMusic.fastSeek(clamped);
+                } else {
+                    bgMusic.currentTime = clamped;
+                }
+            } catch (e) {
+                try { bgMusic.currentTime = clamped; } catch (_) { }
+            }
+        }
 
         function syncMusicSyncUI() {
             const isPlaying = bgMusic && !bgMusic.paused;
@@ -1178,13 +1206,27 @@
             if (cdPlayBtn) cdPlayBtn.textContent = isPlaying ? 'Tạm dừng' : 'Phát tiếp';
         }
 
-        function playAudioSafely(resetTime = false) {
+        function playAudioSafely(resetToSkip = false) {
             if (!bgMusic) return Promise.resolve(false);
             try {
-                if (resetTime) bgMusic.currentTime = 0;
+                if (resetToSkip) {
+                    if (bgMusic.readyState >= 1) {
+                        seekMusicSafe(MUSIC_SKIP_SECONDS);
+                        pendingSkipToIntro = false;
+                    } else {
+                        pendingSkipToIntro = true;
+                    }
+                }
                 const res = bgMusic.play();
                 if (res && typeof res.then === 'function') {
-                    return res.then(() => { syncMusicSyncUI(); return true; }).catch(() => { syncMusicSyncUI(); return false; });
+                    return res.then(() => {
+                        if (pendingSkipToIntro && bgMusic.readyState >= 1) {
+                            seekMusicSafe(MUSIC_SKIP_SECONDS);
+                            pendingSkipToIntro = false;
+                        }
+                        syncMusicSyncUI();
+                        return true;
+                    }).catch(() => { syncMusicSyncUI(); return false; });
                 }
             } catch (err) { }
             syncMusicSyncUI();
@@ -1193,16 +1235,21 @@
 
         function initBgMusic() {
             if (!bgMusic) return;
-            const savedTime = parseFloat(sessionStorage.getItem('xmas_music_time') || '0');
+            const savedTimeRaw = sessionStorage.getItem('xmas_music_time');
+            const hasSavedTime = savedTimeRaw !== null && Number.isFinite(parseFloat(savedTimeRaw));
+            const savedTime = hasSavedTime ? parseFloat(savedTimeRaw) : MUSIC_SKIP_SECONDS;
             const savedPaused = sessionStorage.getItem('xmas_music_paused') === 'true';
 
             bgMusic.src = encodeURI('./music/Kituchat_20_Minute_Timer_Study_Timer_for_Classroom_Focus_128kbps [It89tBla9lE].mp3');
             bgMusic.load();
 
             const seekAndMaybePlay = () => {
-                if (Number.isFinite(savedTime) && savedTime > 0) {
-                    try { bgMusic.currentTime = savedTime; } catch (e) { }
-                }
+                const targetTime = pendingSkipToIntro
+                    ? MUSIC_SKIP_SECONDS
+                    : (hasSavedTime ? Math.max(savedTime, MUSIC_SKIP_SECONDS) : MUSIC_SKIP_SECONDS);
+                seekMusicSafe(targetTime);
+                pendingSkipToIntro = false;
+
                 if (!savedPaused) {
                     playAudioSafely(false);
                 } else {
@@ -1246,8 +1293,13 @@
         if (cdPlayBtn) {
             cdPlayBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (bgMusic.paused) playAudioSafely(false);
-                else { bgMusic.pause(); syncMusicSyncUI(); }
+                if (bgMusic.paused) {
+                    const shouldSkip = !bgMusic.currentTime || bgMusic.currentTime < 1;
+                    playAudioSafely(shouldSkip);
+                } else {
+                    bgMusic.pause();
+                    syncMusicSyncUI();
+                }
             });
         }
 
@@ -1273,7 +1325,7 @@
                 if (uploadedObjectUrl) URL.revokeObjectURL(uploadedObjectUrl);
                 uploadedObjectUrl = URL.createObjectURL(file);
                 bgMusic.src = uploadedObjectUrl;
-                bgMusic.currentTime = 0;
+                pendingSkipToIntro = true;
 
                 bgMusic.load();
                 playAudioSafely(true);
@@ -1290,7 +1342,7 @@
                 return;
             }
             if (bgMusic) {
-                sessionStorage.setItem('xmas_music_time', String(bgMusic.currentTime || 0));
+                sessionStorage.setItem('xmas_music_time', String(bgMusic.currentTime || MUSIC_SKIP_SECONDS));
                 sessionStorage.setItem('xmas_music_paused', String(bgMusic.paused));
             }
             if (state.stream) {
@@ -1879,9 +1931,9 @@
         }
 
         // ==========================================
-        // 7. DOWNLOAD & TOAST NOTIFICATIONS
+        // 7. DOWNLOAD (MOBILE-SAFE) & TOAST
         // ==========================================
-        function downloadPhoto() {
+        async function downloadPhoto() {
             if (state.capturedImages.length === 0) {
                 showToast('Bạn chưa chụp tấm nào!', 'error');
                 return;
@@ -1889,15 +1941,64 @@
 
             renderFinalCanvas();
 
-            const link = document.createElement('a');
             const timestamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
-            link.download = `AunnBooth_${state.layoutMode}_${state.cardTemplateId}_${timestamp}.png`;
-            link.href = finalCanvas.toDataURL('image/png', 1.0);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const filename = `AunnBooth_${state.layoutMode}_${state.cardTemplateId}_${timestamp}.png`;
 
-            showToast('Đã tải ảnh xuống!', 'success');
+            const blob = await new Promise((resolve) => {
+                finalCanvas.toBlob((b) => resolve(b), 'image/png', 1.0);
+            });
+
+            if (!blob) {
+                const dataUrl = finalCanvas.toDataURL('image/png', 1.0);
+                const link = document.createElement('a');
+                link.download = filename;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Đã tải ảnh xuống!', 'success');
+                return;
+            }
+
+            const isTouchMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            const file = new File([blob], filename, { type: 'image/png' });
+
+            if (isTouchMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Aunn Photobooth'
+                    });
+                    showToast('Đã mở lưu/chia sẻ ảnh!', 'success');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            const objectUrl = URL.createObjectURL(blob);
+            try {
+                const link = document.createElement('a');
+                link.download = filename;
+                link.href = objectUrl;
+                link.rel = 'noopener';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                if (isTouchMobile) {
+                    setTimeout(() => {
+                        const previewWin = window.open(objectUrl, '_blank', 'noopener,noreferrer');
+                        if (previewWin) {
+                            showToast('Nhấn giữ ảnh để lưu vào thư viện!', 'info');
+                        }
+                    }, 350);
+                } else {
+                    showToast('Đã tải ảnh xuống!', 'success');
+                }
+            } finally {
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+            }
         }
 
         function showToast(message, type = 'info') {
@@ -2163,7 +2264,8 @@
             startFallingPetals();
 
             if (bgMusic && bgMusic.paused && sessionStorage.getItem('xmas_music_paused') !== 'true') {
-                playAudioSafely(false);
+                const shouldSkip = !bgMusic.currentTime || bgMusic.currentTime < MUSIC_SKIP_SECONDS;
+                playAudioSafely(shouldSkip);
             }
 
             if (curtainAutoTimer) {
