@@ -593,7 +593,7 @@
       }
     }
 
-    /* LETTER MODAL */
+    /* LETTER MODAL (không làm mờ / không tối nền sau lưng) */
     #letter-modal {
       position: fixed;
       inset: 0;
@@ -601,6 +601,8 @@
       display: none;
       align-items: center;
       justify-content: center;
+      background: transparent;
+      pointer-events: none;
       opacity: 0;
       transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -613,12 +615,10 @@
       opacity: 1;
     }
 
-    #letter-iframe {
+    .letter-modal-frame {
+      position: relative;
       width: min(92vw, 480px);
       height: min(84dvh, 660px);
-      border: none;
-      border-radius: 20px;
-      background: transparent;
       pointer-events: auto;
       opacity: 0;
       transform: translate3d(0, 28px, 0) scale(0.9);
@@ -627,16 +627,56 @@
       transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease-out, filter 0.45s ease-out;
     }
 
-    #letter-modal.is-visible #letter-iframe {
+    #letter-modal.is-visible .letter-modal-frame {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
       filter: blur(0px);
     }
 
-    #letter-modal.is-closing #letter-iframe {
+    #letter-modal.is-closing .letter-modal-frame {
       opacity: 0;
       transform: translate3d(0, 18px, 0) scale(0.94);
       filter: blur(4px);
+    }
+
+    #letter-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 20px;
+      background: transparent;
+      display: block;
+    }
+
+    #close-letter-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 10;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px solid rgba(52, 33, 19, 0.25);
+      background: rgba(255, 250, 242, 0.94);
+      color: #342113;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    #close-letter-btn:hover {
+      background: #ffffff;
+      transform: scale(1.08);
+    }
+
+    #close-letter-btn:active {
+      transform: scale(0.94);
     }
 
     /* HEADER GARLAND */
@@ -1027,7 +1067,10 @@
     </div>
 
     <div id="letter-modal" aria-hidden="true">
-      <iframe id="letter-iframe" title="Bức thư Giáng sinh"></iframe>
+      <div class="letter-modal-frame">
+        <button type="button" id="close-letter-btn" aria-label="Đóng lá thư">✕</button>
+        <iframe id="letter-iframe" title="Bức thư Giáng sinh"></iframe>
+      </div>
     </div>
   </main>
 
@@ -1576,6 +1619,7 @@
     const giftBox2 = document.getElementById('gift-box-2');
     const letterModal = document.getElementById('letter-modal');
     const letterIframe = document.getElementById('letter-iframe');
+    const closeLetterBtn = document.getElementById('close-letter-btn');
 
     if (giftBox2 && letterModal && letterIframe) {
       let closeTimer = null, isClosing = false;
@@ -1602,7 +1646,9 @@
       };
       giftBox2.addEventListener('click', (e) => { e.stopPropagation(); openLetter(); });
       giftBox2.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLetter(); } });
-      letterModal.addEventListener('click', (e) => { if (e.target === letterModal) closeLetter(); });
+      if (closeLetterBtn) {
+        closeLetterBtn.addEventListener('click', (e) => { e.stopPropagation(); closeLetter(); });
+      }
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && letterModal.classList.contains('open')) closeLetter(); });
       window.addEventListener('message', (e) => { if (e.data === 'close-letter-modal') closeLetter(); });
     }
