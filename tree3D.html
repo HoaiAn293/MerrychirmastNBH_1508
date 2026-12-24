@@ -49,196 +49,11 @@
         #intro-hint {
             transition: opacity 0.5s ease;
         }
-
-        /* =========================================================
-           CD MUSIC HOST (GIỐNG INDEX, GÓC DƯỚI PHẢI)
-        ========================================================== */
-        #cd-music-host {
-            position: fixed;
-            right: 12px;
-            bottom: 12px;
-            z-index: 45;
-            opacity: 0;
-            transform: translate3d(0, 18px, 0) scale(0.36);
-            transform-origin: 100% 100%;
-            filter: blur(4px);
-            pointer-events: none;
-            transition:
-                transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.38s ease-out,
-                filter 0.45s ease-out;
-            will-change: transform, opacity, filter;
-        }
-
-        #cd-music-host.is-visible {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(0.38);
-            filter: blur(0px);
-            pointer-events: auto;
-        }
-
-        #cd-music-host *,
-        #cd-music-host *::before,
-        #cd-music-host *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        #cd-music-host .cd-wrapper {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            font-family: 'Courier New', Courier, monospace;
-        }
-
-        #cd-music-host .record-player {
-            position: relative;
-            width: 160px;
-            height: 160px;
-            display: flex;
-            align-items: center;
-            margin-right: 112px;
-            cursor: pointer;
-        }
-
-        #cd-music-host .album-cover {
-            position: relative;
-            z-index: 2;
-            width: 160px;
-            height: 160px;
-            background-color: #6b0f14;
-            background-image: radial-gradient(circle at 30% 30%, #8a161c 0%, #5a0b0f 100%);
-            padding: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-            color: #e6d5d5;
-            font-size: 18px;
-            letter-spacing: 0.5px;
-            text-transform: lowercase;
-            overflow: hidden;
-            border-radius: 6px;
-        }
-
-        #cd-music-host .album-cover span {
-            position: relative;
-            z-index: 2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 48%;
-        }
-
-        #cd-music-host .cover-center-img {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -44%);
-            width: 130px;
-            height: 130px;
-            object-fit: contain;
-            z-index: 1;
-            pointer-events: none;
-            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
-        }
-
-        #cd-music-host .vinyl-disc {
-            position: absolute;
-            z-index: 1;
-            width: 160px;
-            height: 160px;
-            border-radius: 50%;
-            right: -80px;
-            object-fit: cover;
-            animation: cdSpin 4s linear infinite;
-            animation-play-state: paused;
-        }
-
-        #cd-music-host .vinyl-disc.playing {
-            animation-play-state: running;
-        }
-
-        @keyframes cdSpin {
-            from {
-                transform: rotate(0deg);
-            }
-
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        #cd-music-host .cd-popover {
-            position: absolute;
-            right: 0;
-            bottom: calc(100% + 22px);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 14px 18px;
-            border-radius: 999px;
-            background: rgba(34, 10, 14, 0.92);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 224, 228, 0.25);
-            opacity: 0;
-            transform: translateY(14px) scale(1.45);
-            transform-origin: 100% 100%;
-            pointer-events: none;
-            transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
-            white-space: nowrap;
-        }
-
-        #cd-music-host .cd-wrapper:hover .cd-popover,
-        #cd-music-host .cd-wrapper.menu-open .cd-popover {
-            opacity: 1;
-            transform: translateY(0) scale(1.65);
-            pointer-events: auto;
-        }
-
-        #cd-music-host .cd-action-btn {
-            padding: 10px 18px;
-            font-size: 16px;
-            font-weight: 700;
-            font-family: 'Quicksand', sans-serif;
-            color: #fff5f6;
-            background: rgba(138, 22, 28, 0.95);
-            border: none;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: background-color 0.18s ease, transform 0.12s ease;
-        }
-
-        #cd-music-host .cd-action-btn:hover {
-            background: #b11d26;
-        }
-
-        #cd-music-host .cd-action-btn:active {
-            transform: scale(0.95);
-        }
-
-        @media (max-width: 639px) {
-            #cd-music-host {
-                right: 8px;
-                bottom: 8px;
-            }
-
-            #cd-music-host.is-visible {
-                transform: translate3d(0, 0, 0) scale(0.31);
-            }
-
-            #cd-music-host .cd-wrapper:hover .cd-popover,
-            #cd-music-host .cd-wrapper.menu-open .cd-popover {
-                transform: translateY(0) scale(1.9);
-            }
-        }
     </style>
 </head>
 
 <body>
-    <audio id="bg-music" loop preload="auto" playsinline></audio>
+    <audio id="bg-music" loop autoplay preload="auto" playsinline></audio>
 
     <!-- Vùng chứa WebGL Canvas 3D -->
     <div id="canvas-container"></div>
@@ -256,28 +71,6 @@
                 <img id="lightbox-img" src="" alt="Ảnh Giáng Sinh" class="w-full h-full object-contain">
             </div>
             <p id="lightbox-caption" class="mt-3 text-center text-slate-800 font-semibold text-sm tracking-wide"></p>
-        </div>
-    </div>
-
-    <!-- Hộp nhạc CD (giống index) -->
-    <div id="cd-music-host" aria-label="Đĩa nhạc Giáng sinh">
-        <div class="cd-wrapper" id="cd-wrapper">
-            <div class="cd-popover" id="cd-popover" role="menu">
-                <button type="button" class="cd-action-btn" id="cd-play-btn">Tạm dừng</button>
-                <button type="button" class="cd-action-btn" id="cd-skip-btn">Tua +10s</button>
-                <button type="button" class="cd-action-btn" id="cd-upload-btn">Tải nhạc</button>
-            </div>
-            <input type="file" id="cd-file-input" accept="audio/*" hidden />
-
-            <div class="record-player" id="cd-record-player" role="button" tabindex="0"
-                aria-label="Mở tùy chọn đĩa nhạc">
-                <div class="album-cover">
-                    <span>Loopy</span>
-                    <span>Music</span>
-                    <img src="./img/loppyM.png" alt="Loopy" class="cover-center-img" />
-                </div>
-                <img src="./img/dianhac.png" alt="Đĩa nhạc" class="vinyl-disc" id="vinyl" />
-            </div>
         </div>
     </div>
 
@@ -310,7 +103,6 @@
             "./img/loppy_14.png",
             "./img/loppy_15.png",
             "./img/loppy_16.png",
-
         ];
         const LOOPY_COUNT = 100;
 
@@ -372,124 +164,49 @@
         let pointerDownPos = { x: 0, y: 0 };
 
         // ============================================================
-        // 1.5 HỘP NHẠC CD (GIỐNG INDEX)
+        // 1.5 NHẠC NỀN TỰ ĐỘNG PHÁT MỖI KHI MỞ
         // ============================================================
         const bgMusic = document.getElementById('bg-music');
-        const vinyl = document.getElementById('vinyl');
-        const cdHost = document.getElementById('cd-music-host');
-        const cdWrapper = document.getElementById('cd-wrapper');
-        const cdRecordPlayer = document.getElementById('cd-record-player');
-        const cdPlayBtn = document.getElementById('cd-play-btn');
-        const cdSkipBtn = document.getElementById('cd-skip-btn');
-        const cdUploadBtn = document.getElementById('cd-upload-btn');
-        const cdFileInput = document.getElementById('cd-file-input');
+        let autoplayUnlocked = false;
 
-        let uploadedObjectUrl = null;
-
-        function syncMusicSyncUI() {
-            const isPlaying = bgMusic && !bgMusic.paused;
-            if (vinyl) vinyl.classList.toggle('playing', isPlaying);
-            if (cdPlayBtn) cdPlayBtn.textContent = isPlaying ? 'Tạm dừng' : 'Phát tiếp';
-        }
-
-        function playAudioSafely(resetTime = false) {
+        function playBgMusicFromStart() {
             if (!bgMusic) return Promise.resolve(false);
             try {
-                if (resetTime) bgMusic.currentTime = 0;
+                bgMusic.currentTime = 0;
                 const res = bgMusic.play();
                 if (res && typeof res.then === 'function') {
-                    return res.then(() => { syncMusicSyncUI(); return true; }).catch(() => { syncMusicSyncUI(); return false; });
+                    return res.then(() => {
+                        autoplayUnlocked = true;
+                        return true;
+                    }).catch(() => false);
                 }
-            } catch (err) { }
-            syncMusicSyncUI();
-            return Promise.resolve(false);
+                autoplayUnlocked = true;
+                return Promise.resolve(true);
+            } catch (e) {
+                return Promise.resolve(false);
+            }
         }
 
         function initBgMusic() {
             if (!bgMusic) return;
-            const savedTime = parseFloat(sessionStorage.getItem('xmas_music_time') || '0');
-            const savedPaused = sessionStorage.getItem('xmas_music_paused') === 'true';
-
-            bgMusic.src = encodeURI('./music/xmas suy Kai Đinh ft.SIVAN hngle OFFICIAL MV.mp3');
+            bgMusic.src = encodeURI('./music/Kituchat_PLAYLIST7Phố_lên_đèn_Soi_màn_mưa_rơi_128kbps [R_EwV_XCxr0].mp3');
             bgMusic.load();
 
-            const seekAndMaybePlay = () => {
-                if (Number.isFinite(savedTime) && savedTime > 0) {
-                    try { bgMusic.currentTime = savedTime; } catch (e) { }
-                }
-                if (!savedPaused) {
-                    playAudioSafely(false);
-                } else {
-                    syncMusicSyncUI();
-                }
-            };
+            playBgMusicFromStart().then((started) => {
+                if (started) return;
 
-            if (bgMusic.readyState >= 1) {
-                seekAndMaybePlay();
-            } else {
-                bgMusic.addEventListener('loadedmetadata', seekAndMaybePlay, { once: true });
-            }
+                const unlockOnce = () => {
+                    if (autoplayUnlocked) return;
+                    playBgMusicFromStart().then((ok) => {
+                        if (ok) {
+                            document.removeEventListener('pointerdown', unlockOnce, true);
+                            document.removeEventListener('keydown', unlockOnce, true);
+                        }
+                    });
+                };
 
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                if (cdHost) cdHost.classList.add('is-visible');
-            }));
-        }
-
-        if (bgMusic) {
-            bgMusic.addEventListener('play', syncMusicSyncUI);
-            bgMusic.addEventListener('pause', syncMusicSyncUI);
-        }
-
-        if (cdRecordPlayer && cdWrapper) {
-            cdRecordPlayer.addEventListener('click', (e) => {
-                e.stopPropagation();
-                cdWrapper.classList.toggle('menu-open');
-            });
-            cdRecordPlayer.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    cdWrapper.classList.toggle('menu-open');
-                }
-            });
-            document.addEventListener('click', (e) => {
-                if (!cdWrapper.contains(e.target)) cdWrapper.classList.remove('menu-open');
-            });
-        }
-
-        if (cdPlayBtn) {
-            cdPlayBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (bgMusic.paused) playAudioSafely(false);
-                else { bgMusic.pause(); syncMusicSyncUI(); }
-            });
-        }
-
-        if (cdSkipBtn) {
-            cdSkipBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const duration = Number.isFinite(bgMusic.duration) ? bgMusic.duration : Infinity;
-                bgMusic.currentTime = Math.min((bgMusic.currentTime || 0) + 10, Math.max(0, duration - 0.5));
-                if (bgMusic.paused) playAudioSafely(false);
-                syncMusicSyncUI();
-            });
-        }
-
-        if (cdUploadBtn && cdFileInput) {
-            cdUploadBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                cdFileInput.click();
-            });
-
-            cdFileInput.addEventListener('change', () => {
-                const file = cdFileInput.files && cdFileInput.files[0];
-                if (!file) return;
-                if (uploadedObjectUrl) URL.revokeObjectURL(uploadedObjectUrl);
-                uploadedObjectUrl = URL.createObjectURL(file);
-                bgMusic.src = uploadedObjectUrl;
-                bgMusic.currentTime = 0;
-
-                bgMusic.load();
-                playAudioSafely(true);
+                document.addEventListener('pointerdown', unlockOnce, { capture: true });
+                document.addEventListener('keydown', unlockOnce, { capture: true });
             });
         }
 
